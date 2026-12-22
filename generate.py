@@ -112,24 +112,24 @@ def build(theme):
                      f'width="{step - 0.7:.1f}" height="{step - 0.7:.1f}" rx="1" fill="{shade}" '
                      f'clip-path="url(#face)" class="pop" style="animation-delay:{0.2 + (ri + ci) * 0.012:.2f}s"/>')
     o.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{t["emerald"]}" stroke-width="3"/>')
-    o.append(f'<g class="spin"><circle cx="{cx}" cy="{cy}" r="{r+17}" fill="none" stroke="{"#ef4444"}" '
+    o.append(f'<g class="spin"><circle cx="{cx}" cy="{cy}" r="{r+17}" fill="none" stroke="{"#3b82f6"}" '
              f'stroke-width="7" stroke-dasharray="28 15" stroke-linecap="round"/></g>')
     for i, label in enumerate(["AI", "ML", "GenAI", "RAG"]):
         ang = math.radians(45 + i * 90)
         bx, by = cx + (r + 36) * math.cos(ang), cy + (r + 36) * math.sin(ang)
         o.append(f'<g class="pop" style="animation-delay:{0.5 + i*0.15}s">'
-                 f'<circle cx="{bx:.0f}" cy="{by:.0f}" r="27" fill="{t["bubble"]}" stroke="{"#ef4444"}" stroke-width="2"/>'
-                 f'<text x="{bx:.0f}" y="{by + 5:.0f}" font-size="14" font-weight="800" fill="{"#ef4444"}" '
+                 f'<circle cx="{bx:.0f}" cy="{by:.0f}" r="27" fill="{t["bubble"]}" stroke="{"#3b82f6"}" stroke-width="2"/>'
+                 f'<text x="{bx:.0f}" y="{by + 5:.0f}" font-size="14" font-weight="800" fill="{"#3b82f6"}" '
                  f'text-anchor="middle" {FONT}>{label}</text></g>')
     o.append(text(430, 168, CFG["name"].title(), 62, t["text"], "800", delay=0.25, spacing=-2.5))
-    o.append(text(432, 206, f'@{CFG["username"]}', 21, "#ef4444", "700", delay=0.4, mono=True))
+    o.append(text(432, 206, f'@{CFG["username"]}', 21, "#3b82f6", "700", delay=0.4, mono=True))
     o.append(text(432, 238, CFG["title"], 22, t["green"], "700", delay=0.48))
     o.append(text(432, 278, "Building AI products that turn messy data into useful decisions.",
                   20, t["muted"], delay=0.55))
-    o.append(pill(432, 304, "● " + CFG["status"], t, delay=0.7, color="#ef4444"))
-    o.append(text(432, 372, "$ whoami → Albi Sebastian, AI Engineer", 18, "#ef4444",
+    o.append(pill(432, 304, "● " + CFG["status"], t, delay=0.7, color="#3b82f6"))
+    o.append(text(432, 372, "$ whoami → Albi Sebastian, AI Engineer", 18, "#3b82f6",
                   delay=0.85, mono=True))
-    o.append(f'<rect x="880" y="356" width="11" height="20" fill="{"#ef4444"}" class="blink"/>')
+    o.append(f'<rect x="880" y="356" width="11" height="20" fill="{"#3b82f6"}" class="blink"/>')
 
     # ---------- code intro (quick-intro chat removed) ----------
     y = 510
@@ -164,7 +164,7 @@ def build(theme):
         gy2 = base - i * 52
         o.append(f'<line x1="110" y1="{gy2}" x2="1110" y2="{gy2}" stroke="{t["grid"]}" stroke-width="1.5"/>')
     heights = [196, 224, 178, 150, 166]
-    shades = ["#22c55e", "#10b981", "#f97316", "#ef4444", "#f59e0b"]
+    shades = ["#22c55e", "#10b981", "#f97316", "#3b82f6", "#f59e0b"]
     pts = []
     for i, (label, hgt, shade) in enumerate(zip(CFG["focus"], heights, shades)):
         bx = 160 + i * 196
