@@ -49,13 +49,13 @@ def text(x, y, s, size, fill, weight="400", anchor="start", delay=0, mono=False,
             f'fill="{fill}" text-anchor="{anchor}"{ls} {MONO if mono else FONT} '
             f'class="{cls}" style="animation-delay:{delay}s">{escape(s)}</text>')
 
-def pill(x, y, label, t, delay=0):
+def pill(x, y, label, t, delay=0, color=None):
     w = 30 + len(label) * 8.4
     return (f'<g class="fade" style="animation-delay:{delay}s">'
             f'<rect x="{x}" y="{y}" width="{w:.0f}" height="36" rx="18" '
-            f'fill="{t["deep"]}" stroke="{t["bright"]}" stroke-width="2"/>'
+            f'fill="{t["deep"]}" stroke="{color or t["bright"]}" stroke-width="2"/>'
             f'<text x="{x + w/2:.0f}" y="{y + 24}" font-size="15.5" font-weight="700" '
-            f'fill="{t["bright"]}" text-anchor="middle" {FONT}>{escape(label)}</text></g>')
+            f'fill="{color or t["bright"]}" text-anchor="middle" {FONT}>{escape(label)}</text></g>')
 
 def build(theme):
     t = THEMES[theme]
@@ -126,7 +126,7 @@ def build(theme):
     o.append(text(432, 238, CFG["title"], 22, t["green"], "700", delay=0.48))
     o.append(text(432, 278, "Building AI products that turn messy data into useful decisions.",
                   20, t["muted"], delay=0.55))
-    o.append(pill(432, 304, "● " + CFG["status"], t, delay=0.7))
+    o.append(pill(432, 304, "● " + CFG["status"], t, delay=0.7, color="#ef4444"))
     o.append(text(432, 372, "$ whoami → Albi Sebastian, AI Engineer", 18, "#ef4444",
                   delay=0.85, mono=True))
     o.append(f'<rect x="880" y="356" width="11" height="20" fill="{"#ef4444"}" class="blink"/>')
