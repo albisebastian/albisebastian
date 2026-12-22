@@ -1,0 +1,33 @@
+{
+  "about": [
+    "Computer Science and Engineering graduate",
+    "AI Engineering Intern / Trainee experience",
+    "Building recruiter, document-intelligence and training-data platforms"
+  ],
+  "focus": [
+    "AI / ML",
+    "Generative AI",
+    "Document Intelligence",
+    "Full-stack AI",
+    "Training Data"
+  ],
+  "name": "ALBI SEBASTIAN",
+  "projects": [
+    {
+      "desc": "AI-assisted hiring workflows",
+      "name": "Recruiter Platform"
+    },
+    {
+      "desc": "Financial document audit platform",
+      "name": "Document Intelligence"
+    },
+    {
+      "desc": "Data engineering for AI training",
+      "name": "Training Data Platform"
+    }
+  ],
+  "status": "Open to AI/ML and entry-level software engineering roles",
+  "tagline": "I build AI products that turn messy data into useful decisions.",
+  "title": "AI Engineer \u00b7 Generative AI \u00b7 Full-stack AI",
+  "username": "albisebastian"
+}
