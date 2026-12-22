@@ -12,6 +12,7 @@ from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent
 CFG = json.loads((ROOT / "config.json").read_text())
+PORTRAIT = json.loads((ROOT / "portrait_pixels.json").read_text())
 
 THEMES = {
  "dark": dict(bg="#03130a", panel="#062012", panel2="#0a2e1a", border="#166534",
@@ -100,9 +101,16 @@ def build(theme):
     o.append(panel(48, 48, 1104, 430, t, delay=0))
     cx, cy, r = 232, 252, 112
     o.append(f'<defs><clipPath id="face"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath></defs>')
-    if avatar_uri:
-        o.append(f'<image href="{avatar_uri}" x="{cx-r}" y="{cy-r}" width="{2*r}" height="{2*r}" '
-                 f'clip-path="url(#face)" preserveAspectRatio="xMidYMid slice"/>')
+    # pixelated portrait, background removed, green squares only
+    grid = PORTRAIT["grid"]; step = (2 * r) / grid
+    for ri, row in enumerate(PORTRAIT["pixels"]):
+        for ci, (lum, alpha) in enumerate(row):
+            if not alpha:
+                continue
+            shade = gradient(GREEN_GRADIENT, 0.12 + (lum / 255) ** 1.05 * 0.88)
+            o.append(f'<rect x="{cx - r + ci*step:.1f}" y="{cy - r + ri*step:.1f}" '
+                     f'width="{step - 0.7:.1f}" height="{step - 0.7:.1f}" rx="1" fill="{shade}" '
+                     f'clip-path="url(#face)" class="pop" style="animation-delay:{0.2 + (ri + ci) * 0.012:.2f}s"/>')
     o.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{t["emerald"]}" stroke-width="3"/>')
     o.append(f'<g class="spin"><circle cx="{cx}" cy="{cy}" r="{r+17}" fill="none" stroke="{t["bright"]}" '
              f'stroke-width="7" stroke-dasharray="28 15" stroke-linecap="round"/></g>')
