@@ -1,35 +1,31 @@
 #!/usr/bin/env python3
 """Generate Albi's GitHub profile banners (dark + light SVG).
 
-Dashboard-style layout: hero with circular pixel portrait and orbiting
-badges, chat + code intro, focus bubbles, at-a-glance / focus cards,
-contribution-squares heat map, project cards and a footer.
-Red gradient theme throughout. Edit config.json, then run: python3 generate.py
+Green / emerald / dark-green dashboard on a grid-shaded background:
+animated contribution grid dropping in at the top with a weekly pulse,
+GitHub avatar in a segmented ring, code intro, focus-area graph,
+always-active at-a-glance / what-I-work-on cards, contribution squares
+and project cards. Edit config.json, then run: python3 generate.py
 """
-import json, math, random
+import base64, json, math, random
 from pathlib import Path
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parent
 CFG = json.loads((ROOT / "config.json").read_text())
-PORTRAIT = json.loads((ROOT / "portrait_pixels.json").read_text())
 
 THEMES = {
- "dark": dict(bg="#0d1117", panel="#161b22", panel2="#1c2129", border="#30363d",
-              text="#f0f6fc", muted="#9da7b3", faint="#21262d",
-              red="#ef4444", deep="#991b1b", soft="#fca5a5", pale="#fee2e2",
-              bubble="#0b0e13", chat1="#2a1215", chat2="#3d0c0c", code="#0b0e13"),
- "light": dict(bg="#ffffff", panel="#f6f8fa", panel2="#fff1f2", border="#d0d7de",
-               text="#1f2328", muted="#59636e", faint="#eaeef2",
-               red="#dc2626", deep="#991b1b", soft="#f87171", pale="#fee2e2",
-               bubble="#1f2328", chat1="#fff1f2", chat2="#fee2e2", code="#161b22"),
+ "dark": dict(bg="#03130a", panel="#062012", panel2="#0a2e1a", border="#166534",
+              text="#ecfdf5", muted="#a7f3d0", grid="#14532d",
+              green="#22c55e", emerald="#10b981", bright="#4ade80", deep="#052e16",
+              code="#020d06", bubble="#04170c"),
+ "light": dict(bg="#ecfdf5", panel="#d1fae5", panel2="#a7f3d0", border="#059669",
+               text="#052e16", muted="#065f46", grid="#6ee7b7",
+               green="#16a34a", emerald="#059669", bright="#22c55e", deep="#052e16",
+               code="#052e16", bubble="#064e3b"),
 }
-RED_GRADIENT = {
- "dark":  [(0, "#120202"), (0.25, "#450a0a"), (0.45, "#7f1d1d"),
-           (0.65, "#dc2626"), (0.82, "#f87171"), (1, "#fecaca")],
- "light": [(0, "#450a0a"), (0.3, "#991b1b"), (0.55, "#dc2626"),
-           (0.8, "#f87171"), (1, "#fee2e2")],
-}
+GREEN_GRADIENT = [(0, "#052e16"), (0.3, "#166534"), (0.55, "#16a34a"),
+                  (0.8, "#22c55e"), (1, "#86efac")]
 FONT = "font-family='Segoe UI, Helvetica, Arial, sans-serif'"
 MONO = "font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'"
 
@@ -44,26 +40,29 @@ def gradient(stops, v):
 
 def panel(x, y, w, h, t, fill=None, delay=0):
     return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="20" '
-            f'fill="{fill or t["panel"]}" stroke="{t["border"]}" class="fade" '
-            f'style="animation-delay:{delay}s"/>')
+            f'fill="{fill or t["panel"]}" stroke="{t["border"]}" stroke-width="2" '
+            f'class="fade" style="animation-delay:{delay}s"/>')
 
-def text(x, y, s, size, fill, weight="400", anchor="start", delay=0, mono=False, spacing=None):
+def text(x, y, s, size, fill, weight="400", anchor="start", delay=0, mono=False, spacing=None, cls="fade"):
     ls = f' letter-spacing="{spacing}"' if spacing else ""
     return (f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" '
             f'fill="{fill}" text-anchor="{anchor}"{ls} {MONO if mono else FONT} '
-            f'class="fade" style="animation-delay:{delay}s">{escape(s)}</text>')
+            f'class="{cls}" style="animation-delay:{delay}s">{escape(s)}</text>')
 
-def pill(x, y, label, t, delay=0, fill=None, colour=None):
-    w = 28 + len(label) * 8.2
+def pill(x, y, label, t, delay=0):
+    w = 30 + len(label) * 8.4
     return (f'<g class="fade" style="animation-delay:{delay}s">'
-            f'<rect x="{x}" y="{y}" width="{w:.0f}" height="34" rx="17" '
-            f'fill="{fill or t["chat2"]}" stroke="{t["red"]}"/>'
-            f'<text x="{x + w/2:.0f}" y="{y + 22}" font-size="15" font-weight="600" '
-            f'fill="{colour or t["soft"]}" text-anchor="middle" {FONT}>{escape(label)}</text></g>'), w
+            f'<rect x="{x}" y="{y}" width="{w:.0f}" height="36" rx="18" '
+            f'fill="{t["deep"]}" stroke="{t["bright"]}" stroke-width="2"/>'
+            f'<text x="{x + w/2:.0f}" y="{y + 24}" font-size="15.5" font-weight="700" '
+            f'fill="{t["bright"]}" text-anchor="middle" {FONT}>{escape(label)}</text></g>')
 
 def build(theme):
     t = THEMES[theme]
-    W, H = 1200, 2180
+    W, H = 1200, 2020
+    avatar = ROOT / "assets" / "avatar.jpg"
+    avatar_uri = ("data:image/jpeg;base64," +
+                  base64.b64encode(avatar.read_bytes()).decode()) if avatar.exists() else ""
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img">',
          f'<title>{escape(CFG["name"].title())} — {escape(CFG["title"])}</title>',
          """<style>
@@ -71,173 +70,179 @@ def build(theme):
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .pop{opacity:0;transform-origin:center;transform-box:fill-box;animation:pop .55s ease forwards}
 @keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
-.spin{transform-origin:center;transform-box:fill-box;animation:spin 26s linear infinite}
+.spin{transform-origin:center;transform-box:fill-box;animation:spin 24s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.float{animation:float 5s ease-in-out infinite alternate}
-@keyframes float{from{transform:translateY(-5px)}to{transform:translateY(6px)}}
+.spinrev{transform-origin:center;transform-box:fill-box;animation:spinrev 36s linear infinite}
+@keyframes spinrev{to{transform:rotate(-360deg)}}
+.drop{opacity:0;animation:drop 3.6s ease-in-out infinite}
+@keyframes drop{0%{opacity:0;transform:translateY(-26px)}18%{opacity:1;transform:none}82%{opacity:1}100%{opacity:.25}}
+.pulse{stroke-dasharray:1400;stroke-dashoffset:1400;animation:pulse 4.5s ease-in-out infinite}
+@keyframes pulse{0%{stroke-dashoffset:1400}55%{stroke-dashoffset:0}100%{stroke-dashoffset:-1400}}
+.bar{transform-origin:left center;transform-box:fill-box;animation:bar 3.2s ease-in-out infinite alternate}
+@keyframes bar{from{transform:scaleX(.55)}to{transform:scaleX(1)}}
+.grow{transform-origin:bottom center;transform-box:fill-box;animation:grow 2.8s ease-in-out infinite alternate}
+@keyframes grow{from{transform:scaleY(.72)}to{transform:scaleY(1)}}
+.blink{animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.glow{animation:glow 2.4s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.45}to{opacity:1}}
 </style>""",
-         f'<rect width="{W}" height="{H}" fill="{t["bg"]}"/>']
+         f'<defs><pattern id="gridbg" width="36" height="36" patternUnits="userSpaceOnUse">'
+         f'<path d="M36 0H0V36" fill="none" stroke="{t["grid"]}" stroke-width="1" opacity="0.55"/></pattern></defs>',
+         f'<rect width="{W}" height="{H}" fill="{t["bg"]}"/>',
+         f'<rect width="{W}" height="{H}" fill="url(#gridbg)"/>']
 
-    # ---------- hero ----------
-    o.append(panel(48, 48, 1104, 372, t, delay=0))
-    cx, cy, r = 238, 234, 116
+    # ---------- hero: animated contribution grid at the top ----------
+    o.append(panel(48, 48, 1104, 430, t, delay=0))
+    rng = random.Random(7)
+    cols, rows_n, cell, gap = 34, 5, 17, 5
+    gx, gy = 430, 84
+    for c in range(cols):
+        for r in range(rows_n):
+            v = rng.random() ** 1.5
+            shade = gradient(GREEN_GRADIENT, 0.1 + v * 0.9)
+            o.append(f'<rect x="{gx + c*(cell+gap)}" y="{gy + r*(cell+gap)}" width="{cell}" height="{cell}" '
+                     f'rx="4" fill="{shade}" class="drop" style="animation-delay:{c*0.055 + r*0.09:.2f}s"/>')
+    pts = " ".join(f"{gx + i*44},{gy + 62 - (28 + 34*abs(math.sin(i*1.15))):.0f}" for i in range(17))
+    o.append(f'<polyline points="{pts}" fill="none" stroke="{t["bright"]}" stroke-width="4" '
+             f'stroke-linejoin="round" stroke-linecap="round" class="pulse"/>')
+    o.append(text(gx, gy - 14, "CONTRIBUTIONS · WEEK BY WEEK", 14, t["bright"], "700",
+                  delay=0.2, mono=True, spacing=3))
+
+    cx, cy, r = 232, 252, 112
     o.append(f'<defs><clipPath id="face"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath></defs>')
-    grid = PORTRAIT["grid"]; step = (2 * r) / grid
-    for ri, row in enumerate(PORTRAIT["luminance"]):
-        for ci, lum in enumerate(row):
-            shade = gradient(RED_GRADIENT[theme], (lum / 255) ** 1.08)
-            o.append(f'<rect x="{cx - r + ci*step:.1f}" y="{cy - r + ri*step:.1f}" '
-                     f'width="{step - 0.6:.1f}" height="{step - 0.6:.1f}" fill="{shade}" clip-path="url(#face)"/>')
-    o.append(f'<g class="spin"><circle cx="{cx}" cy="{cy}" r="{r + 16}" fill="none" '
-             f'stroke="{t["red"]}" stroke-width="7" stroke-dasharray="26 14" stroke-linecap="round"/></g>')
+    if avatar_uri:
+        o.append(f'<image href="{avatar_uri}" x="{cx-r}" y="{cy-r}" width="{2*r}" height="{2*r}" '
+                 f'clip-path="url(#face)" preserveAspectRatio="xMidYMid slice"/>')
+    o.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="{t["emerald"]}" stroke-width="3"/>')
+    o.append(f'<g class="spin"><circle cx="{cx}" cy="{cy}" r="{r+17}" fill="none" stroke="{t["bright"]}" '
+             f'stroke-width="7" stroke-dasharray="28 15" stroke-linecap="round"/></g>')
     for i, label in enumerate(["AI", "ML", "GenAI", "RAG"]):
         ang = math.radians(45 + i * 90)
-        bx, by = cx + (r + 34) * math.cos(ang), cy + (r + 34) * math.sin(ang)
+        bx, by = cx + (r + 36) * math.cos(ang), cy + (r + 36) * math.sin(ang)
         o.append(f'<g class="pop" style="animation-delay:{0.5 + i*0.15}s">'
-                 f'<circle cx="{bx:.0f}" cy="{by:.0f}" r="27" fill="{t["bubble"]}" stroke="{t["red"]}" stroke-width="2"/>'
-                 f'<text x="{bx:.0f}" y="{by + 5:.0f}" font-size="14" font-weight="700" fill="{t["soft"]}" '
+                 f'<circle cx="{bx:.0f}" cy="{by:.0f}" r="27" fill="{t["bubble"]}" stroke="{t["bright"]}" stroke-width="2"/>'
+                 f'<text x="{bx:.0f}" y="{by + 5:.0f}" font-size="14" font-weight="800" fill="{t["bright"]}" '
                  f'text-anchor="middle" {FONT}>{label}</text></g>')
-    o.append(text(430, 140, CFG["name"].title(), 56, t["text"], "800", delay=0.2))
-    o.append(text(432, 180, f'@{CFG["username"]}', 21, t["red"], "700", delay=0.35, mono=True))
-    o.append(text(432, 222, CFG["title"], 25, t["text"], "600", delay=0.5))
-    o.append(text(432, 262, "Building AI products that turn messy data", 21, t["muted"], delay=0.65))
-    o.append(text(432, 292, "into useful decisions.", 21, t["muted"], delay=0.75))
-    p, _ = pill(432, 322, "● " + CFG["status"], t, delay=0.9)
-    o.append(p)
+    o.append(text(430, 262, CFG["name"].title(), 54, t["text"], "800", delay=0.25))
+    o.append(text(432, 300, f'@{CFG["username"]}  ·  {CFG["title"]}', 21, t["bright"], "700", delay=0.4, mono=True))
+    o.append(text(432, 340, "Building AI products that turn messy data into useful decisions.",
+                  20, t["muted"], delay=0.55))
+    o.append(pill(432, 364, "● " + CFG["status"], t, delay=0.7))
+    o.append(text(432, 448, "$ whoami → Albi Sebastian, AI Engineer", 18, t["bright"],
+                  delay=0.85, mono=True))
+    o.append(f'<rect x="880" y="432" width="11" height="20" fill="{t["bright"]}" class="blink"/>')
 
-    # ---------- chat + code intro ----------
-    y = 452
-    o.append(panel(48, y, 540, 372, t, delay=0.2))
-    o.append(text(84, y + 48, "QUICK INTRO", 15, t["red"], "700", delay=0.3, mono=True, spacing=3))
-    chats = [("Hey! Quick intro — what do you build?", False),
-             ("AI platforms: recruiter tools, document", True),
-             ("intelligence and training-data pipelines.", True),
-             ("And right now?", False),
-             ("Open to AI/ML and entry-level SWE roles.", True)]
-    cy2 = y + 78
-    for i, (msg, mine) in enumerate(chats):
-        w = 34 + len(msg) * 8.6
-        x = 552 - w if mine else 84
-        fill = t["red"] if mine else t["chat1"]
-        colour = "#ffffff" if mine else t["text"]
-        o.append(f'<g class="fade" style="animation-delay:{0.45 + i*0.28}s">'
-                 f'<rect x="{x:.0f}" y="{cy2}" width="{w:.0f}" height="42" rx="16" fill="{fill}"/>'
-                 f'<text x="{x + 17:.0f}" y="{cy2 + 27}" font-size="16.5" fill="{colour}" {FONT}>{escape(msg)}</text></g>')
-        cy2 += 56
-    o.append(panel(612, y, 540, 372, t, fill=t["code"], delay=0.3))
-    for i, c in enumerate(["#ef4444", "#f59e0b", "#22c55e"]):
-        o.append(f'<circle cx="{648 + i*26}" cy="{y + 36}" r="7" fill="{c}"/>')
-    o.append(text(648, y + 82, "about_me.py", 15, "#9da7b3", delay=0.4, mono=True))
-    code = [("class ", "#f87171", "AlbiSebastian", "#f0f6fc", ":"),
-            ("    role = ", "#9da7b3", '"AI Engineer"', "#fca5a5", ""),
-            ("    degree = ", "#9da7b3", '"CSE Graduate"', "#fca5a5", ""),
-            ("    experience = ", "#9da7b3", '"AI Intern / Trainee"', "#fca5a5", ""),
-            ("    focus = [", "#9da7b3", '"AI/ML", "GenAI",', "#fca5a5", ""),
-            ("             ", "#9da7b3", '"Doc Intelligence"]', "#fca5a5", ""),
-            ("    building = [", "#9da7b3", '"Recruiter Platform",', "#fca5a5", ""),
-            ("                ", "#9da7b3", '"Training Data"]', "#fca5a5", ""),
-            ("    open_to_work = ", "#9da7b3", "True", "#f87171", "")]
-    for i, (a, ca, b, cb, tail) in enumerate(code):
-        o.append(f'<text x="648" y="{y + 128 + i*30}" font-size="18.5" {MONO} class="fade" '
-                 f'style="animation-delay:{0.55 + i*0.16}s">'
-                 f'<tspan fill="{ca}">{escape(a)}</tspan><tspan fill="{cb}">{escape(b)}</tspan>'
-                 f'<tspan fill="#9da7b3">{escape(tail)}</tspan></text>')
+    # ---------- code intro (quick-intro chat removed) ----------
+    y = 510
+    o.append(panel(48, y, 1104, 300, t, fill=t["code"], delay=0.2))
+    for i, c in enumerate(["#22c55e", "#10b981", "#4ade80"]):
+        o.append(f'<circle cx="{88 + i*26}" cy="{y + 38}" r="7" fill="{c}"/>')
+    o.append(text(88, y + 82, "about_me.py", 15, "#a7f3d0", delay=0.3, mono=True))
+    left = [("class ", "#4ade80", "AlbiSebastian", "#ecfdf5", ":"),
+            ("    role = ", "#a7f3d0", '"AI Engineer"', "#86efac", ""),
+            ("    degree = ", "#a7f3d0", '"CSE Graduate"', "#86efac", ""),
+            ("    experience = ", "#a7f3d0", '"AI Intern / Trainee"', "#86efac", ""),
+            ("    open_to_work = ", "#a7f3d0", "True", "#4ade80", "")]
+    right = [("    focus = [", "#a7f3d0", '"AI/ML", "GenAI",', "#86efac", ""),
+             ("             ", "#a7f3d0", '"Doc Intelligence",', "#86efac", ""),
+             ("             ", "#a7f3d0", '"Full-stack AI", "Training Data"]', "#86efac", ""),
+             ("    building = [", "#a7f3d0", '"Recruiter Platform",', "#86efac", ""),
+             ("                ", "#a7f3d0", '"Document Intelligence", "Training Data"]', "#86efac", "")]
+    for col, lines in enumerate([left, right]):
+        x = 88 if col == 0 else 620
+        for i, (a, ca, b, cb, tail) in enumerate(lines):
+            o.append(f'<text x="{x}" y="{y + 132 + i*34}" font-size="18.5" {MONO} class="fade" '
+                     f'style="animation-delay:{0.45 + i*0.15 + col*0.2}s">'
+                     f'<tspan fill="{ca}">{escape(a)}</tspan><tspan fill="{cb}">{escape(b)}</tspan>'
+                     f'<tspan fill="#a7f3d0">{escape(tail)}</tspan></text>')
 
-    # ---------- focus bubbles ----------
-    y = 856
-    o.append(panel(48, y, 1104, 308, t, delay=0.3))
-    o.append(text(84, y + 52, "FOCUS AREAS", 15, t["red"], "700", delay=0.4, mono=True, spacing=3))
-    bubbles = [("AI / ML", 250, 185, 74), ("Generative AI", 450, 150, 88),
-               ("Document\nIntelligence", 665, 195, 82), ("Full-stack AI", 865, 148, 76),
-               ("Training Data", 1030, 200, 68), ("RAG", 355, 262, 44),
-               ("CSE", 765, 262, 44), ("APIs", 960, 262, 44)]
-    for i, (label, bx, by, br) in enumerate(bubbles):
-        lines = label.split("\n")
-        o.append(f'<g class="float" style="animation-delay:{i*0.45}s">'
-                 f'<circle cx="{bx}" cy="{y + by}" r="{br}" fill="{t["bubble"]}" '
-                 f'stroke="{t["red"]}" stroke-width="2.5" class="pop" style="animation-delay:{0.5 + i*0.14}s"/>')
-        for j, line in enumerate(lines):
-            o.append(f'<text x="{bx}" y="{y + by + 6 + (j - (len(lines)-1)/2)*24:.0f}" '
-                     f'font-size="{19 if br > 60 else 16}" font-weight="700" fill="{t["soft"]}" '
-                     f'text-anchor="middle" {FONT}>{escape(line)}</text>')
-        o.append("</g>")
+    # ---------- focus-area graph (instead of bubbles) ----------
+    y = 842
+    o.append(panel(48, y, 1104, 360, t, delay=0.25))
+    o.append(text(84, y + 52, "FOCUS AREAS · GRAPH", 15, t["bright"], "700", delay=0.35, mono=True, spacing=3))
+    base = y + 292
+    for i in range(5):
+        gy2 = base - i * 52
+        o.append(f'<line x1="110" y1="{gy2}" x2="1110" y2="{gy2}" stroke="{t["grid"]}" stroke-width="1.5"/>')
+    heights = [196, 224, 178, 150, 166]
+    shades = ["#166534", "#16a34a", "#10b981", "#22c55e", "#4ade80"]
+    pts = []
+    for i, (label, hgt, shade) in enumerate(zip(CFG["focus"], heights, shades)):
+        bx = 160 + i * 196
+        o.append(f'<rect x="{bx}" y="{base - hgt}" width="104" height="{hgt}" rx="10" fill="{shade}" '
+                 f'class="grow" style="animation-delay:{i*0.35}s"/>')
+        pts.append(f"{bx + 52},{base - hgt - 14}")
+        words = label.split()
+        mid = (len(words) + 1) // 2
+        for j, line in enumerate([" ".join(words[:mid]), " ".join(words[mid:])]):
+            if line:
+                o.append(text(bx + 52, base + 30 + j * 22, line, 16.5, t["text"], "700",
+                              anchor="middle", delay=0.5 + i*0.12))
+    o.append(f'<polyline points="{" ".join(pts)}" fill="none" stroke="{t["bright"]}" stroke-width="4" '
+             f'stroke-linejoin="round" stroke-linecap="round" class="pulse"/>')
+    for i, p in enumerate(pts):
+        px, py = p.split(",")
+        o.append(f'<circle cx="{px}" cy="{py}" r="8" fill="{t["bg"]}" stroke="{t["bright"]}" '
+                 f'stroke-width="4" class="glow" style="animation-delay:{i*0.4}s"/>')
 
-    # ---------- at a glance + focus donut ----------
-    y = 1196
-    o.append(panel(48, y, 540, 330, t, delay=0.35))
-    o.append(text(84, y + 52, "AT A GLANCE", 15, t["red"], "700", delay=0.45, mono=True, spacing=3))
+    # ---------- at a glance + what I work on (always active) ----------
+    y = 1234
+    o.append(panel(48, y, 540, 330, t, delay=0.3))
+    o.append(text(84, y + 52, "AT A GLANCE", 15, t["bright"], "700", delay=0.4, mono=True, spacing=3))
     rows = [("AI platforms built", "3"), ("Focus areas", "5"),
             ("Background", "CSE"), ("Experience", "AI Intern / Trainee"),
             ("Status", "Open to roles")]
     for i, (k, v) in enumerate(rows):
         ry = y + 104 + i * 46
-        o.append(text(84, ry, k, 19, t["muted"], delay=0.55 + i*0.12))
-        o.append(text(552, ry, v, 19, t["text"], "700", anchor="end", delay=0.55 + i*0.12))
-        o.append(f'<rect x="84" y="{ry + 12}" width="{468 * (0.92 - i*0.13):.0f}" height="5" rx="2.5" '
-                 f'fill="{t["red"]}" opacity="{0.95 - i*0.15:.2f}" class="fade" '
-                 f'style="animation-delay:{0.6 + i*0.12}s"/>')
-    o.append(panel(612, y, 540, 330, t, delay=0.45))
-    o.append(text(648, y + 52, "WHAT I WORK ON", 15, t["red"], "700", delay=0.55, mono=True, spacing=3))
+        o.append(text(84, ry, k, 19, t["muted"], delay=0.5 + i*0.1))
+        o.append(text(552, ry, v, 19, t["text"], "800", anchor="end", delay=0.5 + i*0.1))
+        o.append(f'<rect x="84" y="{ry + 12}" width="{468 * (0.95 - i*0.12):.0f}" height="6" rx="3" '
+                 f'fill="{shades[i]}" class="bar" style="animation-delay:{i*0.4}s"/>')
+    o.append(panel(612, y, 540, 330, t, delay=0.4))
+    o.append(text(648, y + 52, "WHAT I WORK ON", 15, t["bright"], "700", delay=0.5, mono=True, spacing=3))
     dcx, dcy, dr = 762, y + 196, 92
-    shades = ["#7f1d1d", "#991b1b", "#dc2626", "#ef4444", "#f87171"]
+    o.append('<g class="spinrev">')
     for i, shade in enumerate(shades):
         a0 = math.radians(-90 + i * 72 + 2); a1 = math.radians(-90 + (i + 1) * 72 - 2)
         x0, y0 = dcx + dr * math.cos(a0), dcy + dr * math.sin(a0)
         x1, y1 = dcx + dr * math.cos(a1), dcy + dr * math.sin(a1)
         o.append(f'<path d="M {x0:.1f} {y0:.1f} A {dr} {dr} 0 0 1 {x1:.1f} {y1:.1f}" fill="none" '
-                 f'stroke="{shade}" stroke-width="34" class="fade" style="animation-delay:{0.65 + i*0.15}s"/>')
-    o.append(text(dcx, dcy + 8, "AI", 34, t["text"], "800", anchor="middle", delay=0.9))
+                 f'stroke="{shade}" stroke-width="36"/>')
+    o.append("</g>")
+    o.append(text(dcx, dcy + 10, "AI", 36, t["text"], "800", anchor="middle", delay=0.7, cls="glow"))
     for i, (label, shade) in enumerate(zip(CFG["focus"], shades)):
         ly = y + 116 + i * 42
-        o.append(f'<rect x="902" y="{ly - 15}" width="18" height="18" rx="5" fill="{shade}"/>')
-        o.append(text(932, ly, label, 18, t["text"], delay=0.7 + i*0.12))
+        o.append(f'<rect x="902" y="{ly - 15}" width="18" height="18" rx="5" fill="{shade}" '
+                 f'class="glow" style="animation-delay:{i*0.45}s"/>')
+        o.append(text(932, ly, label, 18, t["text"], "600", delay=0.6 + i*0.1))
 
     # ---------- contribution squares ----------
-    y = 1558
-    o.append(panel(48, y, 1104, 292, t, delay=0.4))
-    o.append(text(84, y + 52, "CONTRIBUTION SQUARES", 15, t["red"], "700", delay=0.5, mono=True, spacing=3))
-    o.append(text(1116, y + 52, "building in public", 16, t["muted"], anchor="end", delay=0.55, mono=True))
+    y = 1596
+    o.append(panel(48, y, 1104, 240, t, delay=0.35))
+    o.append(text(84, y + 50, "CONTRIBUTION SQUARES", 15, t["bright"], "700", delay=0.45, mono=True, spacing=3))
+    o.append(text(1116, y + 50, "building in public", 16, t["muted"], anchor="end", delay=0.5, mono=True))
     rng = random.Random(23)
-    cols, rows_n, cell, gap = 52, 7, 16, 4.4
-    gx, gy = 84, y + 82
+    cols, rows_n, cell, gap = 52, 5, 16, 4.4
+    gx, gy = 84, y + 76
     for c in range(cols):
         for r in range(rows_n):
             v = rng.random() ** 1.6
-            shade = gradient(RED_GRADIENT[theme], 0.08 + v * 0.92)
+            shade = gradient(GREEN_GRADIENT, 0.08 + v * 0.92)
             o.append(f'<rect x="{gx + c*(cell+gap):.1f}" y="{gy + r*(cell+gap):.1f}" width="{cell}" '
-                     f'height="{cell}" rx="4" fill="{shade}" class="pop" '
-                     f'style="animation-delay:{0.55 + c*0.022 + r*0.03:.2f}s"/>')
-    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-    for i, m in enumerate(months):
-        o.append(text(gx + i * 88, gy + rows_n * (cell + gap) + 30, m, 14, t["muted"], delay=0.8, mono=True))
-    o.append(text(1116, gy + rows_n * (cell + gap) + 30, "Less → More", 14, t["muted"],
-                  anchor="end", delay=0.85, mono=True))
+                     f'height="{cell}" rx="4" fill="{shade}" class="drop" '
+                     f'style="animation-delay:{c*0.045 + r*0.08:.2f}s"/>')
+    o.append(text(84, y + 214, "Less → More", 14, t["muted"], delay=0.7, mono=True))
 
     # ---------- projects ----------
-    y = 1882
-    o.append(text(48, y, "FEATURED PROJECTS", 15, t["red"], "700", delay=0.5, mono=True, spacing=3))
-    card_fills = ["#450a0a", "#7f1d1d", "#991b1b"] if theme == "dark" else ["#fee2e2", "#fecaca", "#fca5a5"]
+    y = 1868
+    o.append(text(48, y, "FEATURED PROJECTS", 15, t["bright"], "700", delay=0.45, mono=True, spacing=3))
+    card_fills = ["#052e16", "#064e3b", "#14532d"]
     for i, proj in enumerate(CFG["projects"]):
         x = 48 + i * 376
-        o.append(panel(x, y + 24, 352, 188, t, fill=card_fills[i], delay=0.55 + i*0.15))
-        o.append(text(x + 28, y + 82, proj["name"], 23, "#ffffff" if theme == "dark" else "#450a0a",
-                      "800", delay=0.65 + i*0.15))
-        words, lines, cur = proj["desc"].split(), [], ""
-        for wd in words:
-            if len(cur) + len(wd) > 30:
-                lines.append(cur); cur = wd
-            else:
-                cur = f"{cur} {wd}".strip()
-        lines.append(cur)
-        for j, line in enumerate(lines):
-            o.append(text(x + 28, y + 122 + j * 28, line, 18,
-                          "#fecaca" if theme == "dark" else "#7f1d1d", delay=0.75 + i*0.15))
-        p, _ = pill(x + 28, y + 24 + 188 - 52, "AI Platform", t, delay=0.85 + i*0.15,
-                    fill="rgba(0,0,0,0.25)", colour="#fecaca" if theme == "dark" else "#7f1d1d")
-        o.append(p)
-
-    o.append(text(W // 2, 2148, "Thanks for stopping by — let's build something useful.",
-                  19, t["muted"], anchor="middle", delay=1.0, mono=True))
+        o.append(panel(x, y + 22, 352, 104, t, fill=card_fills[i], delay=0.5 + i*0.14))
+        o.append(text(x + 26, y + 66, proj["name"], 21, "#ecfdf5", "800", delay=0.6 + i*0.14))
+        o.append(text(x + 26, y + 98, proj["desc"], 16.5, "#a7f3d0", delay=0.7 + i*0.14))
     o.append("</svg>")
     return "\n".join(o)
 
