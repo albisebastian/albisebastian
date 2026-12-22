@@ -25,7 +25,7 @@ THEMES = {
 }
 GREEN_GRADIENT = [(0, "#052e16"), (0.3, "#166534"), (0.55, "#16a34a"),
                   (0.8, "#22c55e"), (1, "#86efac")]
-FONT = "font-family='Segoe UI, Helvetica, Arial, sans-serif'"
+FONT = "font-family='Inter Tight, Helvetica, Arial, sans-serif'"
 MONO = "font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'"
 
 def gradient(stops, v):
@@ -62,9 +62,14 @@ def build(theme):
     avatar = ROOT / "assets" / "avatar.jpg"
     avatar_uri = ("data:image/jpeg;base64," +
                   base64.b64encode(avatar.read_bytes()).decode()) if avatar.exists() else ""
+    font_file = ROOT / "assets" / "fonts" / "InterTight-400.woff2"
+    font_face = ("@font-face{font-family:'Inter Tight';font-weight:400 800;"
+                 "src:url(data:font/woff2;base64," +
+                 base64.b64encode(font_file.read_bytes()).decode() +
+                 ") format('woff2')}") if font_file.exists() else ""
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img">',
          f'<title>{escape(CFG["name"].title())} — {escape(CFG["title"])}</title>',
-         """<style>
+         "<style>" + font_face + """
 .fade{opacity:0;animation:fade .7s ease forwards}
 @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .pop{opacity:0;transform-origin:center;transform-box:fill-box;animation:pop .55s ease forwards}
@@ -108,7 +113,7 @@ def build(theme):
                  f'<circle cx="{bx:.0f}" cy="{by:.0f}" r="27" fill="{t["bubble"]}" stroke="{t["bright"]}" stroke-width="2"/>'
                  f'<text x="{bx:.0f}" y="{by + 5:.0f}" font-size="14" font-weight="800" fill="{t["bright"]}" '
                  f'text-anchor="middle" {FONT}>{label}</text></g>')
-    o.append(text(430, 168, CFG["name"].title(), 54, t["text"], "800", delay=0.25))
+    o.append(text(430, 168, CFG["name"].title(), 62, t["text"], "800", delay=0.25, spacing=-2.5))
     o.append(text(432, 208, f'@{CFG["username"]}  ·  {CFG["title"]}', 21, t["bright"], "700", delay=0.4, mono=True))
     o.append(text(432, 252, "Building AI products that turn messy data into useful decisions.",
                   20, t["muted"], delay=0.55))
