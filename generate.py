@@ -2,7 +2,6 @@
 """Generate Albi's GitHub profile banners (dark + light SVG).
 
 Green / emerald / dark-green dashboard on a grid-shaded background:
-animated contribution grid dropping in at the top with a weekly pulse,
 GitHub avatar in a segmented ring, code intro, focus-area graph,
 always-active at-a-glance / what-I-work-on cards, contribution squares
 and project cards. Edit config.json, then run: python3 generate.py
@@ -94,21 +93,6 @@ def build(theme):
 
     # ---------- hero: animated contribution grid at the top ----------
     o.append(panel(48, 48, 1104, 430, t, delay=0))
-    rng = random.Random(7)
-    cols, rows_n, cell, gap = 34, 5, 17, 5
-    gx, gy = 430, 84
-    for c in range(cols):
-        for r in range(rows_n):
-            v = rng.random() ** 1.5
-            shade = gradient(GREEN_GRADIENT, 0.1 + v * 0.9)
-            o.append(f'<rect x="{gx + c*(cell+gap)}" y="{gy + r*(cell+gap)}" width="{cell}" height="{cell}" '
-                     f'rx="4" fill="{shade}" class="drop" style="animation-delay:{c*0.055 + r*0.09:.2f}s"/>')
-    pts = " ".join(f"{gx + i*44},{gy + 62 - (28 + 34*abs(math.sin(i*1.15))):.0f}" for i in range(17))
-    o.append(f'<polyline points="{pts}" fill="none" stroke="{t["bright"]}" stroke-width="4" '
-             f'stroke-linejoin="round" stroke-linecap="round" class="pulse"/>')
-    o.append(text(gx, gy - 14, "CONTRIBUTIONS · WEEK BY WEEK", 14, t["bright"], "700",
-                  delay=0.2, mono=True, spacing=3))
-
     cx, cy, r = 232, 252, 112
     o.append(f'<defs><clipPath id="face"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath></defs>')
     if avatar_uri:
@@ -124,14 +108,14 @@ def build(theme):
                  f'<circle cx="{bx:.0f}" cy="{by:.0f}" r="27" fill="{t["bubble"]}" stroke="{t["bright"]}" stroke-width="2"/>'
                  f'<text x="{bx:.0f}" y="{by + 5:.0f}" font-size="14" font-weight="800" fill="{t["bright"]}" '
                  f'text-anchor="middle" {FONT}>{label}</text></g>')
-    o.append(text(430, 262, CFG["name"].title(), 54, t["text"], "800", delay=0.25))
-    o.append(text(432, 300, f'@{CFG["username"]}  ·  {CFG["title"]}', 21, t["bright"], "700", delay=0.4, mono=True))
-    o.append(text(432, 340, "Building AI products that turn messy data into useful decisions.",
+    o.append(text(430, 168, CFG["name"].title(), 54, t["text"], "800", delay=0.25))
+    o.append(text(432, 208, f'@{CFG["username"]}  ·  {CFG["title"]}', 21, t["bright"], "700", delay=0.4, mono=True))
+    o.append(text(432, 252, "Building AI products that turn messy data into useful decisions.",
                   20, t["muted"], delay=0.55))
-    o.append(pill(432, 364, "● " + CFG["status"], t, delay=0.7))
-    o.append(text(432, 448, "$ whoami → Albi Sebastian, AI Engineer", 18, t["bright"],
+    o.append(pill(432, 282, "● " + CFG["status"], t, delay=0.7))
+    o.append(text(432, 372, "$ whoami → Albi Sebastian, AI Engineer", 18, t["bright"],
                   delay=0.85, mono=True))
-    o.append(f'<rect x="880" y="432" width="11" height="20" fill="{t["bright"]}" class="blink"/>')
+    o.append(f'<rect x="880" y="356" width="11" height="20" fill="{t["bright"]}" class="blink"/>')
 
     # ---------- code intro (quick-intro chat removed) ----------
     y = 510
