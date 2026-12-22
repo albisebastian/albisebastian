@@ -1,7 +1,7 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/profile-dark.svg?v=9">
-  <source media="(prefers-color-scheme: light)" srcset="assets/profile-light.svg?v=9">
-  <img alt="Albi Sebastian (@albisebastian) — AI Engineer, green emerald dashboard profile with GitHub avatar, focus graph and contribution squares" src="assets/profile-dark.svg?v=9" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/profile-dark.svg?v=10">
+  <source media="(prefers-color-scheme: light)" srcset="assets/profile-light.svg?v=10">
+  <img alt="Albi Sebastian (@albisebastian) — AI Engineer, green emerald dashboard profile with GitHub avatar, focus graph and contribution squares" src="assets/profile-dark.svg?v=10" width="100%">
 </picture>
 
 ## About

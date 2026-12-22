@@ -15,17 +15,17 @@ CFG = json.loads((ROOT / "config.json").read_text())
 PORTRAIT = json.loads((ROOT / "portrait_pixels.json").read_text())
 
 THEMES = {
- "dark": dict(bg="#03130a", panel="#062012", panel2="#0a2e1a", border="#166534",
-              text="#ecfdf5", muted="#a7f3d0", grid="#14532d",
-              green="#22c55e", emerald="#10b981", bright="#4ade80", deep="#052e16",
-              code="#020d06", bubble="#04170c"),
- "light": dict(bg="#ecfdf5", panel="#d1fae5", panel2="#a7f3d0", border="#059669",
-               text="#052e16", muted="#065f46", grid="#6ee7b7",
-               green="#16a34a", emerald="#059669", bright="#22c55e", deep="#052e16",
-               code="#052e16", bubble="#064e3b"),
+ "dark": dict(bg="#030303", panel="#0a0a0a", panel2="#141414", border="#2a2a2a",
+              text="#fafafa", muted="#d4d4d4", grid="#1c1c1c",
+              green="#22c55e", emerald="#10b981", bright="#fb923c", deep="#1a0a02",
+              code="#050505", bubble="#0a0a0a"),
+ "light": dict(bg="#fafafa", panel="#ffffff", panel2="#f5f5f5", border="#d4d4d4",
+               text="#0a0a0a", muted="#404040", grid="#e5e5e5",
+               green="#16a34a", emerald="#059669", bright="#ea580c", deep="#fff7ed",
+               code="#0a0a0a", bubble="#0a0a0a"),
 }
 GREEN_GRADIENT = [(0, "#052e16"), (0.3, "#166534"), (0.55, "#16a34a"),
-                  (0.8, "#22c55e"), (1, "#86efac")]
+                  (0.8, "#22c55e"), (1, "#fdba74")]
 FONT = "font-family='Inter Tight, Helvetica, Arial, sans-serif'"
 MONO = "font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'"
 
@@ -107,7 +107,7 @@ def build(theme):
         for ci, (lum, alpha) in enumerate(row):
             if not alpha:
                 continue
-            shade = gradient(GREEN_GRADIENT, 0.12 + (lum / 255) ** 1.05 * 0.88)
+            shade = gradient(GREEN_GRADIENT, 0.30 + (lum / 255) ** 1.05 * 0.70)
             o.append(f'<rect x="{cx - r + ci*step:.1f}" y="{cy - r + ri*step:.1f}" '
                      f'width="{step - 0.7:.1f}" height="{step - 0.7:.1f}" rx="1" fill="{shade}" '
                      f'clip-path="url(#face)" class="pop" style="animation-delay:{0.2 + (ri + ci) * 0.012:.2f}s"/>')
@@ -122,10 +122,11 @@ def build(theme):
                  f'<text x="{bx:.0f}" y="{by + 5:.0f}" font-size="14" font-weight="800" fill="{t["bright"]}" '
                  f'text-anchor="middle" {FONT}>{label}</text></g>')
     o.append(text(430, 168, CFG["name"].title(), 62, t["text"], "800", delay=0.25, spacing=-2.5))
-    o.append(text(432, 208, f'@{CFG["username"]}  ·  {CFG["title"]}', 21, t["bright"], "700", delay=0.4, mono=True))
-    o.append(text(432, 252, "Building AI products that turn messy data into useful decisions.",
+    o.append(text(432, 206, f'@{CFG["username"]}', 21, t["bright"], "700", delay=0.4, mono=True))
+    o.append(text(432, 238, CFG["title"], 22, t["green"], "700", delay=0.48))
+    o.append(text(432, 278, "Building AI products that turn messy data into useful decisions.",
                   20, t["muted"], delay=0.55))
-    o.append(pill(432, 282, "● " + CFG["status"], t, delay=0.7))
+    o.append(pill(432, 304, "● " + CFG["status"], t, delay=0.7))
     o.append(text(432, 372, "$ whoami → Albi Sebastian, AI Engineer", 18, t["bright"],
                   delay=0.85, mono=True))
     o.append(f'<rect x="880" y="356" width="11" height="20" fill="{t["bright"]}" class="blink"/>')
@@ -133,26 +134,26 @@ def build(theme):
     # ---------- code intro (quick-intro chat removed) ----------
     y = 510
     o.append(panel(48, y, 1104, 300, t, fill=t["code"], delay=0.2))
-    for i, c in enumerate(["#22c55e", "#10b981", "#4ade80"]):
+    for i, c in enumerate(["#22c55e", "#10b981", "#fb923c"]):
         o.append(f'<circle cx="{88 + i*26}" cy="{y + 38}" r="7" fill="{c}"/>')
-    o.append(text(88, y + 82, "about_me.py", 15, "#a7f3d0", delay=0.3, mono=True))
-    left = [("class ", "#4ade80", "AlbiSebastian", "#ecfdf5", ":"),
-            ("    role = ", "#a7f3d0", '"AI Engineer"', "#86efac", ""),
-            ("    degree = ", "#a7f3d0", '"CSE Graduate"', "#86efac", ""),
-            ("    experience = ", "#a7f3d0", '"AI Intern / Trainee"', "#86efac", ""),
-            ("    open_to_work = ", "#a7f3d0", "True", "#4ade80", "")]
-    right = [("    focus = [", "#a7f3d0", '"AI/ML", "GenAI",', "#86efac", ""),
-             ("             ", "#a7f3d0", '"Doc Intelligence",', "#86efac", ""),
-             ("             ", "#a7f3d0", '"Full-stack AI", "Training Data"]', "#86efac", ""),
-             ("    building = [", "#a7f3d0", '"Recruiter Platform",', "#86efac", ""),
-             ("                ", "#a7f3d0", '"Document Intelligence", "Training Data"]', "#86efac", "")]
+    o.append(text(88, y + 82, "about_me.py", 15, "#d4d4d4", delay=0.3, mono=True))
+    left = [("class ", "#fb923c", "AlbiSebastian", "#ecfdf5", ":"),
+            ("    role = ", "#d4d4d4", '"AI Engineer"', "#fdba74", ""),
+            ("    degree = ", "#d4d4d4", '"CSE Graduate"', "#fdba74", ""),
+            ("    experience = ", "#d4d4d4", '"AI Intern / Trainee"', "#fdba74", ""),
+            ("    open_to_work = ", "#d4d4d4", "True", "#fb923c", "")]
+    right = [("    focus = [", "#d4d4d4", '"AI/ML", "GenAI",', "#fdba74", ""),
+             ("             ", "#d4d4d4", '"Doc Intelligence",', "#fdba74", ""),
+             ("             ", "#d4d4d4", '"Full-stack AI", "Training Data"]', "#fdba74", ""),
+             ("    building = [", "#d4d4d4", '"Recruiter Platform",', "#fdba74", ""),
+             ("                ", "#d4d4d4", '"Document Intelligence", "Training Data"]', "#fdba74", "")]
     for col, lines in enumerate([left, right]):
         x = 88 if col == 0 else 620
         for i, (a, ca, b, cb, tail) in enumerate(lines):
             o.append(f'<text x="{x}" y="{y + 132 + i*34}" font-size="18.5" {MONO} class="fade" '
                      f'style="animation-delay:{0.45 + i*0.15 + col*0.2}s">'
                      f'<tspan fill="{ca}">{escape(a)}</tspan><tspan fill="{cb}">{escape(b)}</tspan>'
-                     f'<tspan fill="#a7f3d0">{escape(tail)}</tspan></text>')
+                     f'<tspan fill="#d4d4d4">{escape(tail)}</tspan></text>')
 
     # ---------- focus-area graph (instead of bubbles) ----------
     y = 842
@@ -163,7 +164,7 @@ def build(theme):
         gy2 = base - i * 52
         o.append(f'<line x1="110" y1="{gy2}" x2="1110" y2="{gy2}" stroke="{t["grid"]}" stroke-width="1.5"/>')
     heights = [196, 224, 178, 150, 166]
-    shades = ["#166534", "#16a34a", "#10b981", "#22c55e", "#4ade80"]
+    shades = ["#22c55e", "#10b981", "#f97316", "#ef4444", "#f59e0b"]
     pts = []
     for i, (label, hgt, shade) in enumerate(zip(CFG["focus"], heights, shades)):
         bx = 160 + i * 196
@@ -234,12 +235,12 @@ def build(theme):
     # ---------- projects ----------
     y = 1868
     o.append(text(48, y, "FEATURED PROJECTS", 15, t["bright"], "700", delay=0.45, mono=True, spacing=3))
-    card_fills = ["#052e16", "#064e3b", "#14532d"]
+    card_fills = ["#0a0a0a", "#0a0a0a", "#0a0a0a"]
     for i, proj in enumerate(CFG["projects"]):
         x = 48 + i * 376
         o.append(panel(x, y + 22, 352, 104, t, fill=card_fills[i], delay=0.5 + i*0.14))
-        o.append(text(x + 26, y + 66, proj["name"], 21, "#ecfdf5", "800", delay=0.6 + i*0.14))
-        o.append(text(x + 26, y + 98, proj["desc"], 16.5, "#a7f3d0", delay=0.7 + i*0.14))
+        o.append(text(x + 26, y + 66, proj["name"], 21, ["#fb923c", "#fb923c", "#f87171"][i], "800", delay=0.6 + i*0.14))
+        o.append(text(x + 26, y + 98, proj["desc"], 16.5, "#d4d4d4", delay=0.7 + i*0.14))
     o.append("</svg>")
     return "\n".join(o)
 
