@@ -1,0 +1,49 @@
+{
+  "name": "Albi Sebastian",
+  "title": "AI Engineer",
+  "github": "https://github.com/albisebastian",
+  "tagline": "I build AI products that turn messy data into useful decisions.",
+  "status": "Open to AI/ML and entry-level software engineering roles",
+  "focus": ["AI / ML", "Generative AI", "Document Intelligence", "Full-stack AI", "Training Data"],
+  "projects": [
+    {
+      "name": "Financial Intelligence",
+      "repo": "Financial-Intelligence",
+      "does": "Reads invoices and receipts, flags anomalies, and answers questions with cited sources.",
+      "stack": "FastAPI, PostgreSQL, Qdrant, React"
+    },
+    {
+      "name": "Headline",
+      "repo": "news-classifier",
+      "does": "Finds the headlines on a newspaper page and sorts each into one of 17 categories.",
+      "stack": "FastAPI, scikit-learn"
+    },
+    {
+      "name": "Resume Extractor",
+      "repo": "Resume-keyword-extractor",
+      "does": "Tags the skills and technologies in a resume with a BiLSTM model.",
+      "stack": "Keras, Flask"
+    },
+    {
+      "name": "ReviewLens",
+      "repo": "Review-analyzer",
+      "does": "Scores the sentiment of a customer review and highlights the words that drove it.",
+      "stack": "FastAPI, Keras"
+    },
+    {
+      "name": "FAQ Matching Bot",
+      "dial": "FAQ Bot",
+      "repo": "FAQ-bot",
+      "does": "Takes a question in anyone's words and returns the closest answer.",
+      "stack": "scikit-learn, Flask"
+    },
+    {
+      "name": "CrashCode",
+      "repo": "crashcode",
+      "does": "Interview practice with short lessons, timed papers and a coding round.",
+      "stack": "React, Vite, GSAP"
+    }
+  ],
+  "about": "Computer Science and Engineering graduate with AI engineering intern / trainee experience. I'm also building a recruiter platform for AI-assisted hiring and a training-data platform.",
+  "live": [{ "name": "CrashCode", "url": "https://crashcode.vercel.app" }]
+}
