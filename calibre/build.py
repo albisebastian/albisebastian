@@ -191,11 +191,15 @@ def project(t, phone, i):
 def n_(v): return round(v, 1)
 
 # README column: about 310px on phones, 380 to 515px on small tablets, 575 to 846px on computers.
-NARROW = ("(max-width: 543px)", "(min-width: 768px) and (max-width: 899px)")
+# Order matters. If a visitor sets GitHub to dark by hand, GitHub makes every dark source match at
+# any width, so the wide dark one has to come first.
+DARK = "(prefers-color-scheme: dark)"
+WIDE_DARK = f"(min-width: 900px) and {DARK}, (min-width: 544px) and (max-width: 767px) and {DARK}"
+NARROW = "(max-width: 543px), (min-width: 768px) and (max-width: 899px)"
 def picture(name, alt, href):
-    src = lambda layout, theme: f"calibre/assets/{name}-{layout}-{theme}.svg"; dark = "(prefers-color-scheme: dark)"
-    s = [(f"{m} and {dark}", src("phone", "dark")) for m in NARROW] + [(m, src("phone", "light")) for m in NARROW] + [(dark, src("wide", "dark"))]
-    srcs = "".join(f'<source media="{m}" srcset="{f}">' for m, f in s)
+    src = lambda layout, theme: f"calibre/assets/{name}-{layout}-{theme}.svg"
+    order = ((WIDE_DARK, src("wide", "dark")), (DARK, src("phone", "dark")), (NARROW, src("phone", "light")))
+    srcs = "".join(f'<source media="{m}" srcset="{f}">' for m, f in order)
     return f'<a href="{href}"><picture>{srcs}<img align="top" width="100%" alt="{escape(alt, quote=True)}" src="{src("wide", "light")}"></picture></a>'
 
 def main():
